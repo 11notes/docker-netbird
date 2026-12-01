@@ -34,8 +34,8 @@ jobs:
       - name: get latest version and build
         run: |
           echo 'FORCE=false' >> "${GITHUB_ENV}"
-          echo "LATEST_VERSION=$(curl -fsSL --retry 3 https://api.github.com/repos/netbirdio/netbird/releases/latest | jq -r '.tag_name' | sed 's|v||')" >> "${GITHUB_ENV}"
-          LATEST_DASHBOARD_VERSION=$(curl -fsSL --retry 3 https://api.github.com/repos/netbirdio/dashboard/releases/latest | jq -r '.tag_name' | sed 's|v||')
+          echo "LATEST_VERSION=$(curl -fsSL --retry 3 -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/netbirdio/netbird/releases/latest | jq -r '.tag_name' | sed 's|v||')" >> "${GITHUB_ENV}"
+          LATEST_DASHBOARD_VERSION=$(curl -fsSL --retry 3 -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/netbirdio/dashboard/releases/latest | jq -r '.tag_name' | sed 's|v||')
           CURRENT_DASHBOARD_VERSION=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/11notes/docker-netbird/refs/heads/master/.json | jq -r '.build.args.dashboard_version')
           if [ "${CURRENT_DASHBOARD_VERSION}" != "null" ]; then
             if [ "${LATEST_DASHBOARD_VERSION}" != "${CURRENT_DASHBOARD_VERSION}" ]; then
