@@ -17,6 +17,12 @@ on:
         type: string
         required: false
 
+      wait:
+        description: 'wait for build to complete?'
+        type: boolean
+        required: false
+        default: false
+
 jobs:
   # ╔═════════════════════════════════════════════════════╗
   # ║               BUILD VERSION {N} IMAGE               ║
@@ -38,6 +44,6 @@ jobs:
         uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1.3.3
         with:
           workflow: org.build.yml
-          wait-for-completion: false
+          wait-for-completion: ${{ inputs.wait }}
           token: "${{ secrets.REPOSITORY_TOKEN }}"
           inputs: '{ "ref":"master",  "release":"false", "readme":"false", "etc":"${{ env.ACTIONS_VERSION_BASE64JSON }}" }'

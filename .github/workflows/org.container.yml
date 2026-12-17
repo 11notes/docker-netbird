@@ -134,6 +134,7 @@ jobs:
       DOCKER_IMAGE_NAME_AND_VERSION: ${{ steps.setup-environment.outputs.DOCKER_IMAGE_NAME_AND_VERSION }}
       DOCKER_IMAGE_ARGUMENTS: ${{ steps.setup-environment.outputs.DOCKER_IMAGE_ARGUMENTS }}
       DOCKER_CICD_LATEST: ${{ steps.setup-environment.outputs.DOCKER_CICD_LATEST }}
+      DOCKER_IMAGE_GRYPE: ${{ steps.grype_version.outputs.version }}
       WORKFLOW_BUILD: ${{ steps.setup-environment.outputs.WORKFLOW_BUILD }}
       REGISTRY_QUAY: ${{ steps.setup-environment.outputs.REGISTRY_QUAY }}
 
@@ -539,12 +540,22 @@ jobs:
           tags: |
             ${{ env.DOCKER_CACHE_GRYPE }}
 
+      # GET GRYPE VERSION ANY ELEVEN CVE WOULD HAVE USED
+      - name: container image / get same grype version as node cve
+        id: grype_version
+        run: |
+          EDGE_VERSION=$(docker run --rm alpine:edge apk --no-cache search -e grype)
+          [ -n "${EDGE_VERSION}" ] || { echo "grype not found in alpine edge"; exit 1; }
+          FULL=${EDGE_VERSION#grype-}
+          echo "version=v${FULL%-r*}" >> "$GITHUB_OUTPUT"
+
       # SCAN LOCAL CONTAINER IMAGE WITH GRYPE
       - name: container image / scan with grype
         if: env.WORKFLOW_BUILD == 'true' && matrix.platform == 'amd64'
         id: grype
-        uses: anchore/scan-action@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2 # v7.4.0
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
+          grype-version: ${{ steps.grype_version.outputs.version }}
           image: ${{ env.DOCKER_CACHE_GRYPE }}
           fail-build: ${{ env.WORKFLOW_GRYPE_FAIL_ON_SEVERITY }}
           severity-cutoff: ${{ env.WORKFLOW_GRYPE_SEVERITY_CUTOFF }}
@@ -802,6 +813,7 @@ jobs:
       DOCKER_IMAGE_NAME_AND_VERSION: ${{ needs.docker.outputs.DOCKER_IMAGE_NAME_AND_VERSION }}
       DOCKER_IMAGE_ARGUMENTS: ${{ needs.docker.outputs.DOCKER_IMAGE_ARGUMENTS }}
       DOCKER_IMAGE_TAG_LATEST: ${{ needs.docker.outputs.DOCKER_IMAGE_TAG_LATEST }}
+      DOCKER_IMAGE_GRYPE: ${{ needs.docker.outputs.DOCKER_IMAGE_GRYPE }}
 
     permissions:
       contents: write
@@ -844,6 +856,13 @@ jobs:
       # ╔═════════════════════════════════════════════════════╗
       # ║                  CREATE README.md                   ║
       # ╚═════════════════════════════════════════════════════╝
+      - name: README.md / grype install
+        run: |
+          VERSION=${{ env.DOCKER_IMAGE_GRYPE }}
+          curl -sSfL "https://raw.githubusercontent.com/anchore/grype/${VERSION}/install.sh" \
+            | sh -s -- -b "$RUNNER_TEMP/bin" "${VERSION}"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       # CHECKOUT HEAD TO BE UP TO DATE WITH EVERYTHING
       - name: README.md / checkout
         if: github.event.inputs.readme == 'true'
