@@ -2,7 +2,7 @@ apiVersion: v2
 name: netbird
 description: run netbird rootless and distroless on k8s
 type: application
-version: null
+version: 1.5.0
 appVersion: 0.85.1
 home: https://github.com/11notes/docker-netbird
 sources:
