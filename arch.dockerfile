@@ -8,7 +8,6 @@
 
 # :: FOREIGN IMAGES
   FROM 11notes/nginx:stable AS distroless-nginx
-  FROM 11notes/distroless:localhealth AS distroless-localhealth
   FROM 11notes/distroless AS distroless
   FROM 11notes/util AS util
   FROM 11notes/distroless:curl AS distroless-curl
@@ -16,6 +15,16 @@
 # ╔═════════════════════════════════════════════════════╗
 # ║                       BUILD                         ║
 # ╚═════════════════════════════════════════════════════╝
+# :: DISTROLESS LOCAL-HEALTH
+  FROM 11notes/go:${APP_GO_VERSION} AS distroless-localhealth
+  ARG APP_GO_VERSION
+  RUN set -ex; \
+    eleven git clone https://github.com/11notes/go-localhealth; \
+    cd /go/go-localhealth; \
+    go mod edit -go=${APP_GO_VERSION}; \
+    eleven go build localhealth main.go; \
+    eleven distroless /go/go-localhealth/localhealth;
+
 # :: ENTRYPOINT
   FROM 11notes/go:${APP_GO_VERSION} AS entrypoint
   COPY ./build/go/entrypoint /go/entrypoint
@@ -148,7 +157,7 @@
 
   # :: multi-stage
     COPY --from=distroless / /
-    COPY --from=distroless-localhealth / /
+    COPY --from=distroless-localhealth /distroless/ /
     COPY --from=entrypoint /distroless/ /
     COPY --from=build /distroless/ /
     COPY --from=dashboard --chown=${APP_UID}:${APP_GID} /distroless/ /
