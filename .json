@@ -4,11 +4,11 @@
   "name": "netbird",
   "root": "/netbird",
   "semver": {
-    "version": "0.85.1"
+    "version": "0.85.2"
   },
   "build": {
     "args": {
-      "dashboard_version": "2.102.1"
+      "dashboard_version": "2.103.1"
     }
   },
   "readme": {
