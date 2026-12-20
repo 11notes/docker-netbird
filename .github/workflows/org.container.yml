@@ -525,6 +525,8 @@ jobs:
         if: env.WORKFLOW_BUILD == 'true'
         id: image-build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          BUILDKIT_PROGRESS: "plain"
         with:
           context: .
           no-cache: ${{ env.WORKFLOW_BUILD_NO_CACHE }}
