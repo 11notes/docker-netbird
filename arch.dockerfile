@@ -148,7 +148,7 @@
 
   # :: multi-stage
     COPY --from=distroless / /
-    COPY --from=distroless-nginx --chown=${APP_UID}:${APP_GID} / /
+    COPY --from=distroless-nginx --chown=${APP_UID}:${APP_GID} --exclude=usr/local/bin/localhealth / /
     COPY --from=entrypoint /distroless/ /
     COPY --from=distroless-localhealth / /
     COPY --from=build /distroless/ /
